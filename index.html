@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document APP — From Spreadsheet to Database-Backed App</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#ffffff; --ink:#16181d; --muted:#5b6170;
+    --line:#e6e9f0; --accent:#4f46e5; --accent-soft:#eef2ff;
+    --ok:#0f766e; --warn:#b45309; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  header.hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:44px;line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+  .tagline{font-size:20px;color:var(--muted);max-width:720px;margin:0 0 14px}
+  .sub{font-size:16px;color:var(--muted);max-width:680px}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:26px;margin:0 0 18px;letter-spacing:-.01em}
+  h3{font-size:17px;margin:0 0 8px}
+  p{margin:0 0 12px}
+  .grid{display:grid;gap:16px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card .muted{color:var(--muted);font-size:14px}
+  ul{margin:8px 0 0;padding-left:18px}
+  li{margin:6px 0}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 20px;margin:10px 0;display:flex;gap:16px;align-items:baseline}
+  .layer .tag{flex:0 0 150px;font-weight:600;color:var(--accent)}
+  .layer .desc{color:var(--muted);font-size:15px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;font-size:14.5px}
+  th,td{text-align:left;padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+  th{background:#f1f3f9;font-size:13px;color:var(--muted)}
+  tr:first-child th{border-top:0}
+  .pill{display:inline-block;font-size:12.5px;font-weight:600;border-radius:6px;padding:2px 8px}
+  .s0{background:#ecfdf5;color:var(--ok)} .s1{background:#eff6ff;color:#1d4ed8}
+  .s2{background:#fffbeb;color:var(--warn)} .s3{background:#fef2f2;color:#be123c}
+  .note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 var(--radius) var(--radius) 0;color:#313651}
+  footer{padding:28px 0 48px;color:var(--muted);font-size:14px}
+  a{color:var(--accent);text-decoration:none}
+  @media (max-width:640px){
+    h1{font-size:32px} .layer{flex-direction:column;gap:6px} .layer .tag{flex:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Concept Note</span>
+    <h1>Document APP</h1>
+    <p class="tagline">Start from an uploaded spreadsheet. Chat with it, let a generative UI guide you, and grow it gradually into a database-backed application.</p>
+    <p class="sub">A document-native path from a file to a governed app — no upfront schema design, no forced rewrite, and the original document kept as the source of evidence.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>The insight</h2>
+    <p>Business usually begins with a document: a spreadsheet, a PDF, an email. A system grows out of that file only when collaboration and stable rules accumulate. The traditional path forces an early choice between two extremes — keep a fragile shared file, or build a backend, schema, frontend and login up front.</p>
+    <p>Document APP inserts an AI-assisted middle path: the file is the starting source, structure emerges through use, and systematization happens in controlled, gated stages rather than in one big rewrite.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What it is</h2>
+    <div class="grid cards">
+      <div class="card">
+        <h3>Document-first</h3>
+        <p class="muted">Upload an Excel / CSV / PDF and the app works immediately. There is no mandatory data-modeling step before the first interaction.</p>
+      </div>
+      <div class="card">
+        <h3>Chat + generative UI</h3>
+        <p class="muted">Natural-language interaction drives the session; the interface is rendered from the data shape and the task at hand — tables, cards, forms, dashboards, charts.</p>
+      </div>
+      <div class="card">
+        <h3>Emergent structure</h3>
+        <p class="muted">Schema, types, relations and rules are inferred from the data and the user's repeated actions, then confirmed by the user — not designed in advance.</p>
+      </div>
+      <div class="card">
+        <h3>Gradual systematization</h3>
+        <p class="muted">The original document stays as provenance. Structured records sediment into a writable, versioned, auditable state as the app matures.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <p>Five layers. Understanding and inference live above; the deterministic, persisted state sits below; the source document remains the evidence anchor.</p>
+    <div class="layer">
+      <div class="tag">Application layer</div>
+      <div class="desc">Generative UI: browsable tables, record detail cards, entry forms, dashboards and charts, bound to real fields in the data.</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Interaction layer</div>
+      <div class="desc">Chat orchestration: intent understanding, tool calls, inspectable execution plan, read vs. write action classification.</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Structuring layer</div>
+      <div class="desc">Schema inference, record extraction, validation, dedup / merge, write-back gates, versioning and source provenance.</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Data foundation</div>
+      <div class="desc">Embedded SQL first (SQLite / DuckDB Lite, single-file). Later a cloud relational database: multi-user, permissions, API, backups.</div>
+    </div>
+    <div class="layer">
+      <div class="tag">Source layer</div>
+      <div class="desc">Uploaded Excel / CSV / PDF, kept read-only as the immutable original. Every structured record maps back to a source row, page or cell.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Growth lifecycle</h2>
+    <p>Each stage advances only when a clear trigger appears; what gets fixed at that stage becomes the durable foundation for the next.</p>
+    <table>
+      <thead>
+        <tr><th>Stage</th><th>Shape</th><th>Trigger to advance</th><th>What gets fixed</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill s0">S0 · Document chat</span></td>
+          <td>Read-only Q&amp;A, summaries, charts over the uploaded file.</td>
+          <td>Fields and business terminology are understood consistently.</td>
+          <td>Field mapping, inferred types, glossary and term-definition notes.</td>
+        </tr>
+        <tr>
+          <td><span class="pill s1">S1 · Light record app</span></td>
+          <td>Records land in embedded SQL; single records can be viewed and edited in draft.</td>
+          <td>Repeated queries appear; changes need to be saved.</td>
+          <td>Tables, primary keys, dedup rules, saved views.</td>
+        </tr>
+        <tr>
+          <td><span class="pill s2">S2 · Collaborative app</span></td>
+          <td>Multi-user access, permissions, version history, governed write-back.</td>
+          <td>Concurrent use and audit trail become required.</td>
+          <td>Roles, change history, validation rules, audit log.</td>
+        </tr>
+        <tr>
+          <td><span class="pill s3">S3 · Business system</span></td>
+          <td>Workflows, state machines, automation, integrations with other systems.</td>
+          <td>Rules are stable and executed at high frequency.</td>
+          <td>Business logic, workflows, API, cloud persistence.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Core design decisions</h2>
+    <div class="grid cards">
+      <div class="card">
+        <h3>Dual representation</h3>
+        <p class="muted">Original file as immutable evidence; structured records as the operational state. On re-upload, produce a diff (changed / added / conflicting rows) for user confirmation instead of overwriting.</p>
+      </div>
+      <div class="card">
+        <h3>Emergent schema, user-correctable</h3>
+        <p class="muted">Inferred names, types, keys and relations are surfaced for confirmation. User corrections steer future inference so the schema converges instead of drifting.</p>
+      </div>
+      <div class="card">
+        <h3>Write-back gates</h3>
+        <p class="muted">Reads are free. Create / update / delete must pass validation, explicit confirmation and be rollbackable; every write keeps a change log with provenance.</p>
+      </div>
+      <div class="card">
+        <h3>Storage evolution</h3>
+        <p class="muted">Start with a single-file embedded SQL. Keep records in standard table structure so migrating to a cloud backend swaps storage without re-parsing the source.</p>
+      </div>
+      <div class="card">
+        <h3>Generative UI boundary</h3>
+        <p class="muted">Rendered UI binds to real fields; never render data that does not exist. A raw table view stays available as a fallback against UI / data drift.</p>
+      </div>
+      <div class="card">
+        <h3>Memory &amp; reusable skills</h3>
+        <p class="muted">Recurring operations and agreed conventions are distilled into reusable views, rules and skills — the raw material from which app logic later crystallizes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Risks</h2>
+    <ul>
+      <li><strong>Dirty spreadsheets</strong> — merged cells, multi-level headers, formula columns and blank columns invite schema guesses; structure must be cleaned and confirmed before records are persisted.</li>
+      <li><strong>Hallucinated writes</strong> — an incorrect value written to a store is far worse than a Q&amp;A hallucination; mitigated by write-back gates and source provenance.</li>
+      <li><strong>Schema drift</strong> — repeated inference can scatter the data model; needs versioning and an explicit convergence path.</li>
+      <li><strong>Concurrency</strong> — a single-file embedded store is not multi-user; the backend must be swapped before reaching S2.</li>
+      <li><strong>Migration lock-in</strong> — rules should live in explicit config or data, not hidden inside prompts, so the app can outgrow its first implementation.</li>
+      <li><strong>Cost and latency</strong> — deterministic, high-frequency queries should end up in SQL and fixed views rather than re-parsed and regenerated each time.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Minimum viable slice</h2>
+    <div class="note">
+      <ul>
+        <li>Upload Excel / CSV; infer the schema and show editable field names, types and primary key.</li>
+        <li>Read-only chat over embedded SQL; answers backed by generated charts and tables.</li>
+        <li>Generative UI: browsable table and record detail cards.</li>
+        <li>Records persisted to SQLite / DuckDB with source provenance on every row.</li>
+        <li>Writes are drafts, not direct DB mutations.</li>
+        <li>Re-upload diff as the seed for future versioning and collaboration.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Landscape positioning</h2>
+    <table>
+      <thead>
+        <tr><th>Group</th><th>Examples</th><th>Where they sit</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Chat / analysis over spreadsheets</td><td>GPTExcel, Basedash for Excel</td><td>Q&amp;A, formulas, pivots and charts; results exported back to a file, no persistent app.</td></tr>
+        <tr><td>File-to-app</td><td>Back4app, ENSOU App</td><td>Upload a workbook and jump straight to a managed-database web app with login.</td></tr>
+        <tr><td>No-code database platforms</td><td>NocoDB, Baserow</td><td>Start from a governed database; AI builds tables, pages, permissions and automation on top.</td></tr>
+        <tr><td>Auditable spreadsheet engine</td><td>Molnify</td><td>Keep spreadsheet formulas as the executable logic; the original file stays openable and auditable.</td></tr>
+        <tr><td>Research spreadsheet agent</td><td>TabClaw</td><td>Interactive table reasoning; records workflows and distills reusable skills and user memory.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:16px">The open gap Document APP targets: an explicit, staged growth path in which the document remains provenance, and structured records coexist with the source rather than replacing it in one step.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Concept note — internal product thinking, not a product commitment. Repo: <a href="https://github.com/warren-wupeng/document-app">warren-wupeng/document-app</a>.
+  </div>
+</footer>
+
+</body>
+</html>
